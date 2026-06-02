@@ -800,6 +800,14 @@ import SlideLayout3, {
   Schema as SlideLayout3Schema,
 } from "./tcb/VocabularySlideLayout";
 
+// TCB - Worksheet
+import WorksheetLayout1, {
+  layoutDescription as WorksheetLayout1Desc,
+  layoutId as WorksheetLayout1Id,
+  layoutName as WorksheetLayout1Name,
+  Schema as WorksheetLayout1Schema,
+} from "./tcb-worksheet/WorksheetLayout";
+
 // TODO: Step 2: Import template settings Here (like the ones below)
 // Template template settings
 import generalSettings from "./general/settings.json";
@@ -810,6 +818,7 @@ import neoStandardSettings from "./neo-standard/settings.json";
 import neoSwiftSettings from "./neo-swift/settings.json";
 import standardSettings from "./standard/settings.json";
 import swiftSettings from "./swift/settings.json";
+import tcbWorksheetSettings from "./tcb-worksheet/settings.json";
 import tcbSettings from "./tcb/settings.json";
 
 // Helper to create template entry
@@ -2006,6 +2015,19 @@ export const tcbTemplates: TemplateWithData[] = [
   ),
 ];
 
+// TCB Worksheet templates array
+export const tcbWorksheetTemplates: TemplateWithData[] = [
+  createTemplateEntry(
+    WorksheetLayout1,
+    WorksheetLayout1Schema,
+    WorksheetLayout1Id,
+    WorksheetLayout1Name,
+    WorksheetLayout1Desc,
+    "tcb-worksheet",
+    "WorksheetLayout",
+  ),
+];
+
 // TODO: Step 4: Combine all templates into a single array For UseCases (like the ones below)
 // All templates combined
 export const allLayouts: TemplateWithData[] = [
@@ -2018,6 +2040,7 @@ export const allLayouts: TemplateWithData[] = [
   ...standardTemplates,
   ...swiftTemplates,
   ...tcbTemplates,
+  ...tcbWorksheetTemplates,
 ];
 
 // TODO: Step 5: Combine all templates into a single array For UseCases (like the ones below)
@@ -2085,6 +2108,13 @@ export const templates: TemplateLayoutsWithSettings[] = [
     description: tcbSettings.description,
     settings: tcbSettings as TemplateGroupSettings,
     layouts: tcbTemplates,
+  },
+  {
+    id: "tcb-worksheet",
+    name: "TCB Worksheet",
+    description: tcbWorksheetSettings.description,
+    settings: tcbWorksheetSettings as TemplateGroupSettings,
+    layouts: tcbWorksheetTemplates,
   },
 ];
 

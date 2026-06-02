@@ -17,7 +17,7 @@ import uuid
 async def export_presentation(
     presentation_id: uuid.UUID, title: str, export_as: Literal["pptx", "pdf"]
 ) -> PresentationAndPath:
-    print("Starting export")
+    print("Starting export", export_as, presentation_id, title)
     if export_as == "pptx":
         import boto3
         from io import BytesIO
@@ -77,6 +77,11 @@ async def export_presentation(
             path=s3_url,
         )
     else:
+        import boto3
+
+        S3_BUCKET = os.environ.get("S3_BUCKET", "your-s3-bucket-name")
+        S3_PREFIX = os.environ.get("S3_PREFIX", "exports/")
+
         async with aiohttp.ClientSession() as session:
             async with session.post(
                 "http://localhost/api/export-as-pdf",
@@ -85,9 +90,31 @@ async def export_presentation(
                     "title": sanitize_filename(title or str(uuid.uuid4())),
                 },
             ) as response:
+                if response.status != 200:
+                    error_text = await response.text()
+                    print(f"Failed to export PDF: {error_text}")
+                    raise HTTPException(
+                        status_code=500,
+                        detail="Failed to export presentation as PDF",
+                    )
                 response_json = await response.json()
+
+        pdf_path = response_json.get("path")
+        if not pdf_path or not os.path.exists(pdf_path):
+            raise HTTPException(
+                status_code=500,
+                detail="Failed to locate generated PDF for upload",
+            )
+
+        s3 = boto3.client("s3")
+        s3_key = f"{S3_PREFIX}{presentation_id}.pdf"
+        print(f"Uploading PDF to S3 at key: {s3_key}...")
+        s3.upload_file(pdf_path, S3_BUCKET, s3_key)
+
+        s3_url = f"s3://{S3_BUCKET}/{s3_key}"
+        print(f"PDF uploaded to S3 successfully, URL: {s3_url}")
 
         return PresentationAndPath(
             presentation_id=presentation_id,
-            path=response_json["path"],
+            path=s3_url,
         )
