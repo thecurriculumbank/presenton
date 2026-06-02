@@ -1,16 +1,16 @@
-import path from "path";
 import fs from "fs";
+import path from "path";
 import puppeteer from "puppeteer";
 
 import { sanitizeFilename } from "@/app/(presentation-generator)/utils/others";
-import { NextResponse, NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   const { id, title } = await req.json();
   if (!id) {
     return NextResponse.json(
       { error: "Missing Presentation ID" },
-      { status: 400 }
+      { status: 400 },
     );
   }
   const browser = await puppeteer.launch({
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     ],
   });
   const page = await browser.newPage();
-  await page.setViewport({ width: 1280, height: 720 });
+  await page.setViewport({ width: 720, height: 1280 });
   page.setDefaultNavigationTimeout(300000);
   page.setDefaultTimeout(300000);
 
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
         return (loadedElements / totalElements) >= 0.99;
       }
       `,
-      { timeout: 300000 }
+      { timeout: 300000 },
     );
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -72,8 +72,8 @@ export async function POST(req: NextRequest) {
   }
 
   const pdfBuffer = await page.pdf({
-    width: "1280px",
-    height: "720px",
+    width: "720px",
+    height: "1280px",
     printBackground: true,
     margin: { top: 0, right: 0, bottom: 0, left: 0 },
   });
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
   const destinationPath = path.join(
     appDataDirectory,
     "exports",
-    `${sanitizedTitle}.pdf`
+    `${sanitizedTitle}.pdf`,
   );
   await fs.promises.mkdir(path.dirname(destinationPath), { recursive: true });
   await fs.promises.writeFile(destinationPath, pdfBuffer);
